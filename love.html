@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>For My Love ❤️</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      background: #000;
+      height: 100vh;
+      margin: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      cursor: crosshair;
+    }
+
+    /* --- START OVERLAY STYLES --- */
+    #overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle, #2a0000 0%, #000 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+      cursor: pointer;
+      transition: all 1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    #overlay::before {
+      content: "";
+      position: absolute;
+      width: 200%;
+      height: 200%;
+      background: transparent url('https://www.transparenttextures.com/patterns/stardust.png') repeat;
+      animation: moveDust 60s linear infinite;
+      opacity: 0.3;
+      z-index: 0;
+    }
+
+    @keyframes moveDust {
+      from { transform: translate(0, 0); }
+      to { transform: translate(-50%, -50%); }
+    }
+
+    #overlay h2 {
+      color: #fff;
+      font-size: 2.2rem;
+      text-transform: uppercase;
+      letter-spacing: 8px;
+      margin-bottom: 80px;
+      text-shadow: 0 0 20px #ff2d55, 0 0 40px #ff2d55;
+      animation: textGlow 2s ease-in-out infinite alternate;
+      z-index: 1001;
+    }
+
+    @keyframes textGlow {
+      from { opacity: 0.6; transform: scale(0.98); }
+      to { opacity: 1; transform: scale(1.05); }
+    }
+
+    .heart-wrapper {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      z-index: 1001;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .giant-heart {
+      position: absolute;
+      width: 80px;
+      height: 80px;
+      background-color: #ff2d55;
+      transform: rotate(-45deg);
+      animation: giantPulse 1.2s infinite;
+      box-shadow: 0 0 60px #ff2d55;
+    }
+
+    .giant-heart::before,
+    .giant-heart::after {
+      content: "";
+      position: absolute;
+      width: 80px;
+      height: 80px;
+      background-color: #ff2d55;
+      border-radius: 50%;
+    }
+
+    .giant-heart::before { top: -40px; left: 0; }
+    .giant-heart::after { left: 40px; top: 0; }
+
+    @keyframes giantPulse {
+      0% { transform: rotate(-45deg) scale(1); }
+      30% { transform: rotate(-45deg) scale(1.2); }
+      100% { transform: rotate(-45deg) scale(1); }
+    }
+
+    /* --- ANIMATED VOLUME CONTROLLER --- */
+    #audio-controls {
+      position: fixed;
+      bottom: 40px;
+      right: 40px;
+      z-index: 3000;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 25px 15px;
+      border-radius: 30px;
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(255, 45, 85, 0.2);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      transition: all 0.3s ease;
+    }
+
+    #audio-controls:hover {
+      background: rgba(255, 45, 85, 0.1);
+      transform: translateY(-5px);
+      border-color: rgba(255, 45, 85, 0.5);
+    }
+
+    .volume-slider {
+      -webkit-appearance: none;
+      width: 4px;
+      height: 120px;
+      background: rgba(255, 255, 255, 0.1);
+      outline: none;
+      border-radius: 2px;
+      cursor: pointer;
+      writing-mode: bt-lr; /* Bottom to top */
+      appearance: slider-vertical;
+    }
+
+    .volume-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      background: #ff2d55;
+      border-radius: 50%;
+      box-shadow: 0 0 15px #ff2d55;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .volume-slider:active::-webkit-slider-thumb {
+      transform: scale(1.4);
+    }
+
+    .music-icon {
+      color: #ff2d55;
+      font-size: 24px;
+      cursor: pointer;
+      text-shadow: 0 0 10px rgba(255, 45, 85, 0.5);
+      transition: transform 0.3s ease;
+    }
+
+    .music-icon.playing {
+      animation: musicPulse 1.5s infinite ease-in-out;
+    }
+
+    @keyframes musicPulse {
+      0% { transform: scale(1); opacity: 0.8; }
+      50% { transform: scale(1.2); opacity: 1; text-shadow: 0 0 20px #ff2d55; }
+      100% { transform: scale(1); opacity: 0.8; }
+    }
+
+    /* --- MAIN ANIMATION STYLES --- */
+    #ui {
+      display: none;
+      width: 100%;
+      height: 100%;
+    }
+
+    #ui .love {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      margin: -225px 0 0 -225px;
+      --i: 1;
+    }
+
+    #ui .love_word {
+      color: #ff2d55;
+      font-size: 1.4rem;
+      font-weight: bold;
+      transform: translateY(-100%) rotateZ(-30deg);
+      text-shadow: 0 0 15px #ff2d55;
+      letter-spacing: 2px;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    #ui .love_horizontal {
+      animation: horizontal 10000ms infinite alternate ease-in-out;
+      animation-delay: calc(var(--i) * -300ms);
+    }
+
+    #ui .love_vertical {
+      animation: vertical 20000ms infinite linear;
+      animation-delay: calc(var(--i) * -300ms);
+    }
+
+    .animation-paused .love_horizontal,
+    .animation-paused .love_vertical {
+      animation-play-state: paused !important;
+    }
+
+    @keyframes horizontal {
+      from { transform: translateX(0px); }
+      to { transform: translateX(450px); }
+    }
+
+    @keyframes vertical {
+      0%, 18%, 32%, 50%, 100% { transform: translateY(180px); }
+      10% { transform: translateY(45px); }
+      15%, 20%, 30%, 35% { transform: translateY(4.5px); }
+      18%, 32% { transform: translateY(0px); }
+      22%, 28% { transform: translateY(34.6px); }
+      25% { transform: translateY(112.5px); }
+      40% { transform: translateY(45px); }
+      75% { transform: translateY(450px); }
+    }
+
+    .pause-indicator {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #ff2d55;
+      font-weight: bold;
+      letter-spacing: 2px;
+      opacity: 0;
+      transition: opacity 0.3s;
+      z-index: 4000;
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body onclick="togglePlayPause()">
+
+  <div id="pause-text" class="pause-indicator">KO DAN EYA</div>
+
+  <!-- Reliable Romantic Piano Music -->
+  <audio id="loveMusic" loop preload="auto">
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Start Experience Screen -->
+  <div id="overlay" onclick="startExperience(event)">
+    <h2>For You</h2>
+    <div class="heart-wrapper">
+      <div class="giant-heart"></div>
+    </div>
+    <p style="color: #ffb3b3; margin-top: 30px; letter-spacing: 2px; z-index: 1001; text-align: center;">
+      TAP THE HEART
+    </p>
+  </div>
+
+  <!-- Modern Volume Control -->
+  <div id="audio-controls" onclick="event.stopPropagation()">
+    <div class="music-icon" id="music-status" onclick="togglePlayPause()">♫</div>
+    <input type="range" class="volume-slider" id="volumeSlider" min="0" max="1" step="0.01" value="0.5" orient="vertical" oninput="changeVolume(this.value)">
+  </div>
+
+  <!-- Main Animation Container -->
+  <div id="ui"></div>
+
+  <script>
+    const music = document.getElementById('loveMusic');
+    const ui = document.getElementById('ui');
+    const audioControls = document.getElementById('audio-controls');
+    const musicStatus = document.getElementById('music-status');
+    const pauseText = document.getElementById('pause-text');
+    let isStarted = false;
+
+    // Set initial volume
+    music.volume = 0.5;
+
+    function startExperience(e) {
+      if (e) e.stopPropagation(); 
+      if (isStarted) return;
+      isStarted = true;
+      
+      // 1. INSTANT ANIMATION RESPONSE
+      const overlay = document.getElementById('overlay');
+      overlay.style.transform = "scale(12)";
+      overlay.style.opacity = '0';
+      
+      setTimeout(() => {
+        overlay.style.display = 'none';
+        ui.style.display = 'block';
+        audioControls.style.display = 'flex';
+      }, 500);
+
+      // 2. TRIGGER MUSIC
+      const playPromise = music.play();
+      if (playPromise !== undefined) {
+        playPromise.then(() => {
+          musicStatus.classList.add('playing');
+        }).catch(error => {
+          console.log("Autoplay blocked. Music will start on next interaction.");
+          // We can try to play again on any subsequent click
+          const retryPlay = () => {
+            music.play().then(() => {
+              musicStatus.classList.add('playing');
+              window.removeEventListener('click', retryPlay);
+            });
+          };
+          window.addEventListener('click', retryPlay);
+        });
+      }
+    }
+
+    function togglePlayPause() {
+      if (!isStarted) {
+        startExperience();
+        return;
+      }
+
+      if (music.paused) {
+        music.play();
+        ui.classList.remove('animation-paused');
+        musicStatus.textContent = '♫';
+        musicStatus.classList.add('playing');
+        pauseText.style.opacity = '0';
+      } else {
+        music.pause();
+        ui.classList.add('animation-paused');
+        musicStatus.textContent = '⏸';
+        musicStatus.classList.remove('playing');
+        pauseText.style.opacity = '1';
+      }
+    }
+
+    function changeVolume(val) {
+      music.volume = val;
+      if(val == 0) musicStatus.textContent = '×';
+      else musicStatus.textContent = '♫';
+    }
+
+    // --- GENERATE HEARTS ---
+    const herName = "I Love You"; // CHANGE THIS NAME
+    const N = 100;
+
+    for (let i = 1; i <= N; i++) {
+      const love = document.createElement('div');
+      love.className = 'love';
+      love.style.setProperty('--i', i);
+      
+      const h = document.createElement('div');
+      h.className = 'love_horizontal';
+      
+      const v = document.createElement('div');
+      v.className = 'love_vertical';
+      
+      const word = document.createElement('div');
+      word.className = 'love_word';
+      word.textContent = herName;
+      
+      v.appendChild(word);
+      h.appendChild(v);
+      love.appendChild(h);
+      ui.appendChild(love);
+    }
+  </script>
+</body>
+</html>
